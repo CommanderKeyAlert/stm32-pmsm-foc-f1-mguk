@@ -33,6 +33,8 @@ Closed the inner $d/q$ current control loops in `simulation/pmsm_foc_model.slx` 
   * **Transient & Speed:** $I_q$ rose in $\sim 1.75\text{–}2\text{ ms}$ while the unloaded rotor accelerated cleanly to $\omega_{\text{mech}} \approx 120\text{ rad/s}$.
   * **DC-Bus Back-EMF Ceiling:** At $120\text{ rad/s}$, back-EMF reached $E_q = P \psi_m \omega_{\text{mech}} = 7 \times 0.006 \times 120 = 5.04\text{ V}$, leaving $6.0 - 5.04 = 0.96\text{ V}$ across $R_s = 5.0\ \Omega$ and naturally limiting unloaded steady-state $I_q$ to $\sim 0.19\text{–}0.20\text{ A}$ (matching the predicted bus-limited equilibrium).
 
+![Closed-loop Id & Iq step response](./images/2b/Id&Iq%20closed%20loop.png)
+
 ## Engineering Challenges & Debugging Log
 1. Simscape "Number of variables exceeds number of equations" Error (1)
    - Symptom: Simulation log threw "Number of variables exceeds number of equations" upon running model.
@@ -59,8 +61,8 @@ Closed the inner $d/q$ current control loops in `simulation/pmsm_foc_model.slx` 
    ![Closed-loop fault currents](./images/2b/Id&Iq%20closed%20loop%20error.png)
    ![Closed-loop locked electrical angle](./images/2b/electrical%20angle%20closed%20loop%20error.png)
    - Root Cause: Two coupled bugs: (a) `Demux` port `3` ($I_c$) had been wired into `Clarke Transform` port `b` instead of port `2` ($I_b$), negating $I_\beta$ and masking a reversed frame behind `Gain (-P)` in open-loop Milestone 2A; and (b) when `Inverse Clarke` drove the motor in true $(a, b, c)$ sequence, `Inverse Park (-P)` rotated the stator field opposite to the rotor's true `+P` motion, forcing the rotor into magnetic lockup. (Fixing only `Demux` while keeping `-P` allowed $I_q = 0.5\text{ A}$ into a stalled zero-speed rotor with zero back-EMF, shown below.)
-   ![Closed-loop stalled -P run](./images/2b/Id&Iq%20closed%20loop.png)
-   - Fix: Rewired `Demux` port `2` ($I_b$) to `Clarke Transform` port `b` and changed `Gain` to `+P` so forward `Clarke`/`Park`, `Inverse Park`/`Inverse Clarke`, and the `PMSM` share the same positive sequence—restoring spin-up to $120\text{ rad/s}$ and expected back-EMF behavior.
+   ![Closed-loop stalled -P run (no back-EMF)](./images/2b/Id&Iq%20closed%20loop%20no%20back%20emf%20.png)
+   - Fix: Rewired `Demux` port `2` ($I_b$) to `Clarke Transform` port `b` and changed `Gain` to `+P` so forward `Clarke`/`Park`, `Inverse Park`/`Inverse Clarke`, and the `PMSM` share the same positive sequence—restoring spin-up to $120\text{ rad/s}$ and expected back-EMF behavior (see Milestone 2B plot above).
 
 
 
