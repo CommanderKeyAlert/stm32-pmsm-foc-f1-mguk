@@ -27,11 +27,11 @@ To validate the 3-phase inverter and PMSM plant before closing the feedback loop
 
 * **Description:** The PMSM was driven in a open-loop setup with three-phase sine waves of 0.3 amplitude and 20π rad/s frequency (10Hz) each 120° apart powered by a 12V DC bus. Simulink setup below: ![alt text](<images/1/setup.png>)
 
-* **Prediction:** Motor should spin at  $ \omega = \frac{2 \pi f_e}{P} = \frac{2 \pi (10)}{7}≈8.98 \space rad/s$ (P-Pole pairs = 7, fe-electrical frequency = 10Hz)
+* **Prediction:** Motor should spin at $\omega = \frac{2 \pi f_e}{P} = \frac{2 \pi (10)}{7} \approx 8.98\text{ rad/s}$ ($P$ = pole pairs = $7$, $f_e$ = electrical frequency = $10\text{ Hz}$).
 
 * **Output:**
 In open-loop operation, the stator magnetic field rotates without rotor-angle feedback. Between $t = 0\text{--}0.05\text{ s}$, initial misalignment between the rotor and stator field causes spring-like oscillation, inducing irregular back-EMF that distorts the startup currents.![alt text](<images/1/motor speed.png>)
-Once damped into synchronous lock, the rotor settles at  $ 8.98\text{ rad/s}$, and the phase currents settle into balanced $0.35\text{ A}$ sine waves spaced $120^\circ$ apart. ![Open-loop phase currents](./images/2a/open_loop_current.png)
+Once damped into synchronous lock, the rotor settles at $8.98\text{ rad/s}$, and the phase currents settle into balanced $0.35\text{ A}$ sine waves spaced $120^\circ$ apart. ![Open-loop phase currents](./images/2a/open_loop_current.png)
 Milestone 2 (Closed-Loop FOC) eliminates this startup transient by locking the stator field at $90^\circ$ to the rotor by constantly providing feedback of the electrical angle of the rotor through the motion sensor and adjusting the 3-phase currents to match orthogonally. 
 
 ## Milestone 2: Closed-Loop Simulation
@@ -129,7 +129,7 @@ $$T_{\text{load}} = \frac{3}{2}P\psi_m I_q - B_m\omega_{\text{mech}} = 0.063\,(1
 
 The equation reveals that when we perform field weakening the stall torque actually reduces. Previously it was seen that by reducing $I_d$ the back emf was reduced as seen here: 
 $$E_q = P\,\omega_{\text{mech}}\,(\psi_m + L_d I_d)$$
-Hence we got a higher top speed. But at low speeds the speed is not sufficient yet to produce enough back emf for $I_d$ to be effective because we are applying the load torque from 0 rad/s. As a result by setting $I_d=-0.3A$ we compensate by reducing $I_q = 1.2 \rightarrow 1.162A $. Hence torque output is reduced and stall torque reduces.
+Hence we got a higher top speed. But at low speeds the speed is not sufficient yet to produce enough back emf for $I_d$ to be effective because we are applying the load torque from 0 rad/s. As a result by setting $I_d=-0.3\text{ A}$ we compensate by reducing $I_q = 1.2 \rightarrow 1.162\text{ A}$. Hence torque output is reduced and stall torque reduces.
 
 Commanding $I_d = -0.3A$ and $I_q = 1.162 A$
 * **Output:**
