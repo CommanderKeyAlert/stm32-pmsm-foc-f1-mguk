@@ -21,8 +21,10 @@ J_m      = 1.0e-5;        % Rotor moment of inertia [kgm^2]
 B_m      = 1.0e-4;        % Viscous damping / friction [Nm*s/rad]
 
 %% 3. Safety & Operating Limits
-I_max    = 1.0;           % Maximum allowed phase/Iq current [A]
-V_max    = V_dc / sqrt(3);% Max linear phase voltage with SVPWM [V] (~6.93 V)
+I_max     = 1.2;              % Maximum allowed phase current magnitude [A]
+I_bus_max = 1.2;              % Max DC bus draw [A] (20% margin below 1.5 A adapter)
+P_bus_max = V_dc * I_bus_max; % Max DC bus input power [W] (14.4 W)
+V_max     = V_dc / sqrt(3);   % Max linear phase voltage with SVPWM [V] (~6.93 V)
 
 %% 4. Inner Current-Loop (Id / Iq) PI Controller Tuning
 % Pole-zero cancellation method:
