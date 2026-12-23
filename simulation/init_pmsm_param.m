@@ -39,10 +39,47 @@ Ki_d     = R_s * w_bw_i;        % d-axis Integral gain
 Kp_q     = L_q * w_bw_i;        % q-axis Proportional gain
 Ki_q     = R_s * w_bw_i;        % q-axis Integral gain
 
-%% 5. Print Summary to Command Window
+%% 5. F1 2026 vs. 2027 MGU-K Supervisory Parameters (1:50,000 Scaled)
+Reg_Year      = 2026;           % Active regulation ruleset (2026 or 2027)
+F1_scale      = 50e3;           % Power & energy scale factor (1:50,000)
+
+% 2026:
+P_deploy26    = 7.0;            % Peak deployment cap (350 kW) [W]
+P_overtake26  = 7.0;            % Overtake mode deployment cap (350 kW) [W]
+P_harvest26   = 7.0;            % Peak harvesting cap (350 kW) [W]
+E_win26       = 80.0;           % Usable battery window (4.0 MJ) [J]
+E_lap_regen26 = 160.0;          % Max energy harvested per lap (8.0 MJ) [J]
+
+% 2027:
+P_deploy27    = 6.0;            % Standard deployment cap (300 kW) [W]
+P_overtake27  = 7.0;            % Overtake mode deployment cap (350 kW) [W]
+P_harvest27   = 7.5;            % Peak harvesting cap (375 kW) [W]
+E_win27       = 90.0;           % Usable battery window (4.5 MJ) [J]
+E_lap_regen27 = inf;            % Will decide when testing full lap [J]
+
+% Supervisory Limits & Bench Safety:
+SoC_init      = 0.50;           % Initial virtual battery SoC [0..1]
+w_min         = 5.0;            % Speed floor for divide-by-zero guard [rad/s]
+dIq_max_wet   = 2.0;            % Wet-mode Iq_ref slew rate limit [A/s]
+V_bus_clamp   = 13.2;           % One-way wall-adapter regen clamp threshold [V]
+
+%% 6. F1 Vehicle & ICE Longitudinal Plant (1:50,000 Scaled)
+P_ICE26       = 8.0;            % 2026 ICE power share (400 kW) [W]
+P_ICE27       = 8.4;            % 2027 ICE power share (420 kW) [W]
+T_ICE_max     = 0.20;           % Low-speed ICE launch torque cap [N*m]
+J_eq          = 4.0e-3;         % Scaled vehicle / flywheel inertia on shaft [kg*m^2]
+k_aero        = 6.9e-6;         % Aero drag coeff (T_aero = k_aero * w^2) [N*m/(rad/s)^2]
+T_brake_max   = 0.30;           % Peak mechanical friction brake torque [N*m]
+w_superclip   = 95.0;           % Speed threshold for 2026 straight-line superclipping [rad/s]
+
+%% 7. Print Summary to Command Window
 fprintf('=== PMSM FOC Workspace Initialized ===\n');
 fprintf('DC Bus Voltage   : %.1f V (SVPWM V_max = %.2f V)\n', V_dc, V_max);
 fprintf('Switching Freq   : %.1f kHz (T_pwm = %.1f us)\n', f_pwm/1e3, T_pwm*1e6);
 fprintf('Motor Specs      : P = %d, Rs = %.2f Ohms, Ls = %.2f mH\n', P, R_s, L_q*1e3);
 fprintf('Current Loop PI  : f_bw = %d Hz -> Kp = %.4f, Ki = %.2f\n', f_bw_i, Kp_q, Ki_q);
+fprintf('F1 MGU-K Mode    : Reg_Year = %d (1:%d scale, SoC_init = %.0f%%)\n', ...
+        Reg_Year, F1_scale, SoC_init*100);
+fprintf('F1 Chassis/ICE   : P_ICE26 = %.1f W, P_ICE27 = %.1f W, J_eq = %.1e kg*m^2\n', ...
+        P_ICE26, P_ICE27, J_eq);
 fprintf('======================================\n');
