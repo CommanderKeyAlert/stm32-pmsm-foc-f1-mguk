@@ -26,20 +26,20 @@ A 1:50,000 scaled simulation and hardware testbed comparing **2026 vs. 2027 Form
 | Phase / Milestone | Focus | Key Result / Target | Status | Log |
 | :--- | :--- | :--- | :---: | :--- |
 | **Milestone 1** | Open-loop 3-phase PMSM | Synchronous lock at `8.98 rad/s`, `0.35 A` balanced currents | ✅ | [Details](docs/simulation_log.md#milestone-1-open-loop-3-phase-pmsm-plant) |
-| **Milestone 2A–2B** | Clarke/Park & closed-loop `I_d`/`I_q` PI | `~2 ms` `I_q` rise; `120 rad/s` no-load back-EMF ceiling | ✅ | [Details](docs/simulation_log.md#milestone-2b-closed-loop-id-and-iq-current-step-response) |
+| **Milestone 2A–2B** | Clarke/Park & closed-loop $I_d/I_q$ PI | `~2 ms` $I_q$ rise; `120 rad/s` no-load back-EMF ceiling | ✅ | [Details](docs/simulation_log.md#milestone-2b-closed-loop-id-and-iq-current-step-response) |
 | **Milestone 2C–2D** | Field weakening & stall torque | `128.8 rad/s` FW speed; `0.0756 N·m` peak stall torque | ✅ | [Details](docs/simulation_log.md#milestone-2c-field-weakening) |
 | **Milestone 2E–2F** | Virtual racecar load + SVPWM | `105 rad/s` ICE cruise (`ode14x`); `±6.93 V` SVPWM (`±1.0` mod) | ✅ | [Details](docs/simulation_log.md#milestone-2e-virtual-racecar-load) |
 | **Milestone 2G** | Hybrid throttle & scope | `1–100%` throttle scales ICE + MGU-K; motor-focused analysis | ✅ | [Details](docs/simulation_log.md#milestone-2g-hybrid-throttle-split-and-analysis-scope) |
-| **Milestone 2H** | `FIT1035` motor profiling | `R_s = 10.1 Ω` measured; `L_s`, `ψ_m`, `J_m`, `B_m` pending | 🔄 | [Details](docs/simulation_log.md#milestone-2h-fit1035-static-resistance-check) |
-| **Phase 1 (Next)** | Velocity loop baseline | Outer `ω_ref → I_q_ref` PI on 2804 baseline | ⏳ | — |
+| **Milestone 2H** | `FIT1035` motor profiling | $R_s = 10.1\ \Omega$ measured; $L_s, \psi_m, J_m, B_m$ pending | 🔄 | [Details](docs/simulation_log.md#milestone-2h-fit1035-static-resistance-check) |
+| **Phase 1 (Next)** | Velocity loop baseline | Outer $\omega_{\text{ref}} \rightarrow I_{q,\text{ref}}$ PI on 2804 baseline | ⏳ | — |
 | **Phase 2** | Hardware bring-up (`B-G431B-ESC1`) | `AS5600` (`3.3 V` on `J4`), DC harness, SimpleFOC Sim-to-Real | ⏳ | — |
-| **Phase 3** | Full `F1_Supervisor` (`2026` vs `2027`) | Virtual `SoC`, superclipping, `V_bus > 13.2 V` regen clamp | ⏳ | — |
+| **Phase 3** | Full `F1_Supervisor` (`2026` vs `2027`) | Virtual `SoC`, superclipping, $V_{\text{bus}} > 13.2\text{ V}$ regen clamp | ⏳ | — |
 
 ---
 
 ## F1 2026 vs. 2027 Supervisory Comparison (1:50,000 Scaled)
 
-A selectable **2026 vs. 2027 supervisory layer** sits above the inner `I_d`/`I_q` current loops (first in Simulink, then ported to the STM32 with `V_bus > 13.2 V` regen clamping):
+A selectable **2026 vs. 2027 supervisory layer** sits above the inner $I_d/I_q$ current loops (first in Simulink, then ported to the STM32 with $V_{\text{bus}} > 13.2\text{ V}$ regen clamping):
 
 | Regulation Parameter | 2026 Full-Scale | 2026 Bench (`1:50k`) | 2027 Full-Scale | 2027 Bench (`1:50k`) |
 | :--- | :---: | :---: | :---: | :---: |
@@ -51,8 +51,8 @@ A selectable **2026 vs. 2027 supervisory layer** sits above the inner `I_d`/`I_q
 | **Per-Lap Recharge Cap** | `8.0 MJ` | `160 J` | Unreleased | `inf` (swept) |
 
 **Metrics Compared on Identical Scaled Lap Inputs:**
-* **Electrical Output:** Motor torque contribution (`T_e = K_t · I_q`), Wh deployed (`+I_q`) vs. harvested (`-I_q`).
-* **Superclipping & Efficiency:** Time spent clipping at `100%` throttle above `95 rad/s`, virtual `SoC(t)`, `I² · R_s` copper losses, and `V_bus` clamp triggers.
+* **Electrical Output:** Motor torque contribution ($T_e = K_t I_q$), Wh deployed ($+I_q$) vs. harvested ($-I_q$).
+* **Superclipping & Efficiency:** Time spent clipping at `100%` throttle above `95 rad/s`, virtual $\text{SoC}(t)$, $I^2 R_s$ copper losses, and $V_{\text{bus}}$ clamp triggers.
 
 ---
 
