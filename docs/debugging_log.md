@@ -19,8 +19,8 @@
 ---
 
 ### 3. Park Frame Rotating Opposite to Stator Vector (Milestone 2A)
-* **Symptom:** Feedback $I_d$ and $I_q$ oscillated at `20 Hz` instead of collapsing to DC while the stator field rotated at `10 Hz`.
-* **Root Cause:** Opposite rotation sign convention between the motion sensor and the `Park Transform` angle caused the $d/q$ frame to spin backwards relative to the stator field.
+* **Symptom:** Feedback `I_d` and `I_q` oscillated at `20 Hz` instead of collapsing to DC while the stator field rotated at `10 Hz`.
+* **Root Cause:** Opposite rotation sign convention between the motion sensor and the `Park Transform` angle caused the `d`/`q` frame to spin backwards relative to the stator field.
 * **Fix:** Initially flipped electrical angle gain to `-P` (later resolved properly in Bug #5 below once phase `b` wiring was corrected).
 
 ![Mismatched rotation between Park frame and stator](images/2a/mismatched%20rotation%20park&stator.png)
@@ -29,16 +29,16 @@
 ---
 
 ### 4. Closed-Loop Algebraic Loop Across PI & VSC (Milestone 2B)
-* **Symptom:** Closing the $I_d/I_q$ feedback loop triggered a Simulink algebraic loop error across `Current Sensor` $\rightarrow$ `Clarke`/`Park` $\rightarrow$ `PID` $\rightarrow$ `Inverse Park`/`Inverse Clarke` $\rightarrow$ `ModWave`.
+* **Symptom:** Closing the `I_d`/`I_q` feedback loop triggered a Simulink algebraic loop error across `Current Sensor` → `Clarke`/`Park` → `PID` → `Inverse Park`/`Inverse Clarke` → `ModWave`.
 * **Root Cause:** Direct feedthrough from current sensing back into voltage commands at the same simulation instant created a circular dependency.
 * **Fix:** Added a discrete `Unit Delay` (`SampleTime = T_s_ctrl = 50 us`, `InitialCondition = 0`) after `Saturation [-1, 1]` before `ModWave`, modeling the STM32's 1-PWM-cycle update delay.
 
 ---
 
-### 5. Rotor Stall & $I_d$ Rail Saturation from Masked `Demux` / `-P` Bug (Milestone 2B)
-* **Symptom:** On an $I_q$ step at $t = 0.4\text{ s}$, speed spiked and rang back to `0 rad/s`, locking electrical angle at `-1.2 rad` with $I_d \approx 1.38\text{ A}$ and $I_q = 0\text{ A}$.
-* **Root Cause:** `Demux` port `3` ($I_c$) was wired into `Clarke Transform` port `b` instead of port `2` ($I_b$), negating $I_\beta$. That sign flip had been masked by `Gain (-P)` in open loop, causing `Inverse Park (-P)` to drive the stator opposite to the rotor under closed-loop control.
-* **Fix:** Rewired `Demux` port `2` ($I_b$) into `Clarke Transform` port `b` and restored `+P` across all transforms.
+### 5. Rotor Stall & `I_d` Rail Saturation from Masked `Demux` / `-P` Bug (Milestone 2B)
+* **Symptom:** On an `I_q` step at `t = 0.4 s`, speed spiked and rang back to `0 rad/s`, locking electrical angle at `-1.2 rad` with `I_d ≈ 1.38 A` and `I_q = 0 A`.
+* **Root Cause:** `Demux` port `3` (`I_c`) was wired into `Clarke Transform` port `b` instead of port `2` (`I_b`), negating `I_β`. That sign flip had been masked by `Gain (-P)` in open loop, causing `Inverse Park (-P)` to drive the stator opposite to the rotor under closed-loop control.
+* **Fix:** Rewired `Demux` port `2` (`I_b`) into `Clarke Transform` port `b` and restored `+P` across all transforms.
 
 ![Closed-loop fault currents](images/2b/Id&Iq%20closed%20loop%20error.png)
 ![Closed-loop locked electrical angle](images/2b/electrical%20angle%20closed%20loop%20error.png)
